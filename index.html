@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0a0a0f" />
+  <meta name="description" content="Игра Шпион — весёлая настольная игра для компании" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Шпион" />
+  <title>Шпион</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@400;600;800&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===================== ЭКРАН: ГЛАВНОЕ МЕНЮ ===================== -->
+  <div id="screen-menu" class="screen active">
+    <div class="menu-bg">
+      <div class="bg-orb orb-1"></div>
+      <div class="bg-orb orb-2"></div>
+      <div class="bg-orb orb-3"></div>
+    </div>
+    <div class="menu-content">
+      <div class="logo-wrap">
+        <div class="logo-icon">🕵️</div>
+        <h1 class="logo-title">ШПИОН</h1>
+        <p class="logo-sub">Найди шпиона среди своих</p>
+      </div>
+      <div class="menu-buttons">
+        <button class="btn btn-primary" onclick="App.goToSettings()">Новая игра</button>
+        <button class="btn btn-secondary" onclick="App.goToStats()">Статистика</button>
+      </div>
+      <div class="install-hint" id="install-hint" style="display:none;">
+        <button class="btn btn-ghost" id="install-btn">📲 Установить приложение</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ЭКРАН: НАСТРОЙКИ ===================== -->
+  <div id="screen-settings" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" onclick="App.goToMenu()">←</button>
+      <h2 class="screen-title">Настройки</h2>
+    </div>
+    <div class="settings-body">
+
+      <!-- Количество игроков -->
+      <div class="setting-card">
+        <div class="setting-label">
+          <span class="setting-icon">👥</span>
+          <span>Игроки</span>
+        </div>
+        <div class="counter-wrap">
+          <button class="counter-btn" onclick="App.changeCount('players', -1)">−</button>
+          <span class="counter-val" id="val-players">6</span>
+          <button class="counter-btn" onclick="App.changeCount('players', 1)">+</button>
+        </div>
+      </div>
+
+      <!-- Количество шпионов -->
+      <div class="setting-card">
+        <div class="setting-label">
+          <span class="setting-icon">🕵️</span>
+          <span>Шпионы</span>
+        </div>
+        <div class="counter-wrap">
+          <button class="counter-btn" onclick="App.changeCount('spies', -1)">−</button>
+          <span class="counter-val" id="val-spies">1</span>
+          <button class="counter-btn" onclick="App.changeCount('spies', 1)">+</button>
+        </div>
+      </div>
+
+      <!-- Подсказки для шпиона -->
+      <div class="setting-card">
+        <div class="setting-label">
+          <span class="setting-icon">💡</span>
+          <span>Подсказка шпиону</span>
+        </div>
+        <label class="toggle">
+          <input type="checkbox" id="toggle-hints" onchange="App.saveSettings()" />
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+
+      <!-- Таймер -->
+      <div class="setting-card">
+        <div class="setting-label">
+          <span class="setting-icon">⏱️</span>
+          <span>Таймер</span>
+        </div>
+        <div class="select-wrap">
+          <select id="select-timer" onchange="App.saveSettings()">
+            <option value="0">Без таймера</option>
+            <option value="300">5 минут</option>
+            <option value="600">10 минут</option>
+            <option value="900">15 минут</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Категории -->
+      <div class="categories-section">
+        <div class="categories-header">
+          <span class="setting-icon">🗂️</span>
+          <span class="categories-title">Категории</span>
+          <button class="btn-link" onclick="App.selectAllCategories()">Все</button>
+          <button class="btn-link" onclick="App.clearCategories()">Сбросить</button>
+        </div>
+        <div class="categories-grid" id="categories-grid">
+          <!-- Категории генерируются JS -->
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-full" onclick="App.startGame()">Начать игру 🚀</button>
+    </div>
+  </div>
+
+  <!-- ===================== ЭКРАН: ПЕРЕДАЧА ТЕЛЕФОНА ===================== -->
+  <div id="screen-role" class="screen">
+    <div class="role-scene">
+      <div class="role-card" id="role-card">
+
+        <!-- Состояние: "передай телефон" -->
+        <div class="role-phase" id="phase-pass">
+          <div class="player-number" id="role-player-num">Игрок №1</div>
+          <div class="pass-icon">📱</div>
+          <p class="pass-text">Возьми телефон и нажми кнопку</p>
+          <button class="btn btn-primary" onclick="App.revealRole()">Показать роль</button>
+        </div>
+
+        <!-- Состояние: "показ роли" -->
+        <div class="role-phase hidden" id="phase-reveal">
+          <div class="role-badge" id="role-badge">🕵️</div>
+          <div class="role-word" id="role-word">Слово</div>
+          <div class="role-desc" id="role-desc">Описание</div>
+          <button class="btn btn-secondary" onclick="App.nextPlayer()">
+            <span id="next-btn-text">Передать следующему →</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+    <!-- Защита: экран прикрытия при передаче -->
+    <div class="cover-screen hidden" id="cover-screen">
+      <div class="cover-text">Передай телефон</div>
+      <div class="cover-icon">🤝</div>
+    </div>
+  </div>
+
+  <!-- ===================== ЭКРАН: ИГРОВОЙ ПРОЦЕСС ===================== -->
+  <div id="screen-game" class="screen">
+    <div class="game-bg">
+      <div class="bg-orb orb-1"></div>
+      <div class="bg-orb orb-2"></div>
+    </div>
+    <div class="game-content">
+      <h2 class="game-title">Обсуждение</h2>
+
+      <div class="game-info-cards">
+        <div class="info-card">
+          <div class="info-card-value" id="game-players-count">6</div>
+          <div class="info-card-label">Игроков</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-value" id="game-spies-count">1</div>
+          <div class="info-card-label">Шпионов</div>
+        </div>
+      </div>
+
+      <!-- Таймер -->
+      <div class="timer-wrap" id="timer-wrap" style="display:none;">
+        <div class="timer-ring">
+          <svg class="timer-svg" viewBox="0 0 120 120">
+            <circle class="timer-track" cx="60" cy="60" r="54" />
+            <circle class="timer-progress" id="timer-circle" cx="60" cy="60" r="54" />
+          </svg>
+          <div class="timer-text" id="timer-text">10:00</div>
+        </div>
+        <div class="timer-label" id="timer-status">Время пошло!</div>
+      </div>
+
+      <div class="game-buttons">
+        <button class="btn btn-primary" id="btn-start-discuss" onclick="App.startDiscussion()">Начать обсуждение</button>
+        <button class="btn btn-secondary" onclick="App.restartGame()">🔄 Перезапустить</button>
+        <button class="btn btn-ghost" onclick="App.goToMenu()">🏠 Новая игра</button>
+      </div>
+
+      <!-- Раскрытие слова -->
+      <div class="reveal-word-wrap" id="reveal-word-wrap" style="display:none;">
+        <button class="btn-link" onclick="App.toggleRevealWord()">👁 Раскрыть слово</button>
+        <div class="revealed-word hidden" id="revealed-word"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ЭКРАН: СТАТИСТИКА ===================== -->
+  <div id="screen-stats" class="screen">
+    <div class="screen-header">
+      <button class="back-btn" onclick="App.goToMenu()">←</button>
+      <h2 class="screen-title">Статистика</h2>
+    </div>
+    <div class="stats-body">
+      <div class="stat-card">
+        <div class="stat-value" id="stat-games">0</div>
+        <div class="stat-label">Игр сыграно</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-spy-times">0</div>
+        <div class="stat-label">Раз был шпион</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="stat-avg-players">0</div>
+        <div class="stat-label">Среднее игроков</div>
+      </div>
+      <button class="btn btn-ghost" onclick="App.resetStats()">Сбросить статистику</button>
+    </div>
+  </div>
+
+  <!-- ===================== TOAST ===================== -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
